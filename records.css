@@ -1,0 +1,140 @@
+/* The record list: day headings, a time line on the left, one box per record. */
+.records { display: flex; flex-direction: column; }
+.record-day { margin: 0; padding: 10px 4px 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.tl { position: relative; padding-left: 60px; }
+.tl::before { content: ""; position: absolute; left: 44px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.tl::after {
+  content: ""; position: absolute; left: 40px; top: 26px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--bg); border: 2px solid var(--muted);
+}
+.tl.new::after { background: var(--hi); border-color: var(--hi); }
+.tl .tm { position: absolute; left: 0; top: 23px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.record-row {
+  width: 100%; min-height: 62px; display: flex; align-items: center; gap: 10px; margin: 0 0 6px;
+  padding: 8px 12px 8px 8px; border-radius: 14px; background: var(--box); color: var(--text); text-align: left;
+}
+.record-row:hover, .record-row[aria-pressed="true"] { background: var(--box-2); }
+.record-row:focus-visible { outline: 2px solid var(--hi); outline-offset: -2px; }
+.record-row .th {
+  width: 46px; height: 46px; flex: none; display: grid; place-items: center; overflow: hidden;
+  border-radius: 9px; background: var(--box-2); color: var(--muted);
+}
+.record-row:hover .th, .record-row[aria-pressed="true"] .th { background: var(--bg); }
+.record-row .th img { width: 100%; height: 100%; object-fit: cover; }
+.record-row .th b { font-size: 10px; color: var(--danger); }
+.record-row .th .icon { width: 19px; height: 19px; }
+.record-row .th .play-icon { font-size: 14px; }
+.record-row .bd { flex: 1; min-width: 0; }
+.record-row .l1 { display: block; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.record-row .l1.none { color: var(--muted); }
+.record-row .l2 { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.records .empty .text-btn { margin-top: 4px; }
+.list-foot { text-align: left; margin: 10px 2px; }
+.list-foot .text-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.list-foot .icon { width: 16px; height: 16px; }
+
+/* Selecting several records: the bar on top, the ticked rows, and the button that acts on them. */
+.select-bar { display: flex; align-items: center; gap: 6px; min-height: 52px; margin: -4px 0 10px; }
+.select-bar strong { font-size: 18px; font-weight: 700; }
+.select-close { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: transparent; color: var(--text); }
+.select-close .icon { width: 22px; height: 22px; }
+.record-row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tl.sel .record-row { background: var(--box-2); outline: 1.5px solid var(--hi); outline-offset: -1.5px; }
+.list-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.select-action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 0; font-size: 14.5px; font-weight: 700; }
+.select-action.danger { background: var(--danger); color: var(--on-hi); }
+.select-action .icon { width: 18px; height: 18px; }
+.records.selecting ~ .list-foot { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom)); padding: 8px 0; background: var(--bg); }
+body.wide .records.selecting ~ .list-foot { bottom: 0; }
+.tl.draft .record-row { background: var(--box-2); cursor: default; }
+body.wide .list-foot { position: sticky; bottom: 0; margin: 0; padding: 10px 2px; background: var(--bg); }
+
+/* The trash. */
+.trash-note { margin: -14px 0 14px; font-size: 13px; color: var(--muted); }
+.select-action.primary { background: var(--hi); color: var(--on-hi); }
+
+/* Reading a record on the phone. */
+.read-bar, .edit-bar { display: flex; align-items: center; gap: 4px; min-height: 48px; margin: -12px 0 10px; }
+.read-bar .bar-space { flex: 1; }
+.tool-btn {
+  width: 44px; height: 44px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; background: transparent; color: var(--text);
+}
+.tool-btn:hover { background: var(--box-2); }
+.tool-btn .icon { width: 22px; height: 22px; }
+.tool-btn[data-trash] { color: var(--danger); }
+.hero {
+  width: 100%; height: 210px; display: grid; place-items: center; overflow: hidden; padding: 0;
+  border-radius: 16px; background: var(--box); color: var(--muted);
+}
+.hero img { width: 100%; height: 100%; object-fit: cover; }
+.hero .play-icon { font-size: 34px; }
+.record-read .media-grid { margin-top: 8px; }
+.read-meta { margin: 14px 2px 0; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.read-text { margin: 6px 2px 0; font-size: 15.5px; line-height: 1.7; }
+.read-text p { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.read-text .none { color: var(--muted); }
+.read-action { margin-top: 18px; }
+.read-action .btn { width: 100%; min-height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15.5px; font-weight: 700; }
+.read-only-note {
+  display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 9px 12px;
+  border-radius: 12px; background: var(--box-2); font-size: 13px;
+}
+.read-only-note .icon { width: 16px; height: 16px; flex: none; color: var(--muted); }
+
+/* Changing a record: on the phone after "고치기", on the PC from the start. */
+.edit-bar { justify-content: space-between; }
+.edit-bar strong { font-size: 18px; font-weight: 700; }
+.edit-bar .btn { min-height: 40px; padding: 0 18px; border-radius: 20px; }
+.edit-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.record-edit .save-state { font-size: 12px; color: var(--muted); }
+.record-edit .entry-memo {
+  display: block; width: 100%; min-height: 96px; margin: 0 0 10px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--box); color: var(--text);
+  font: inherit; font-size: 16px; line-height: 1.7; resize: vertical; field-sizing: content;
+}
+.record-edit .entry-memo:focus { border-color: var(--muted); outline: 0; }
+.record-edit .entry-time { margin: 6px 2px 4px; font-size: 12px; color: var(--muted); }
+.record-edit .current-media { margin-top: 6px; }
+.add-file {
+  min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  border: 1.5px dashed var(--muted); border-radius: 10px; background: transparent; color: var(--text);
+  font-size: 13px; font-weight: 600;
+}
+.add-file .icon { color: var(--muted); }
+body.wide .read-bar { margin-top: 0; }
+body.wide .read-bar .save-state { flex: 1; text-align: right; padding-right: 8px; }
+/* What is attached, beside the time: "사진 3 · 파일 1". Nothing for a record with only text. */
+.record-facts { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.record-facts:not(:empty)::before { content: "· "; }
+/* With a mouse, the X that removes an attachment shows on hover or keyboard focus. A touch screen always shows it. */
+@media (hover: hover) and (pointer: fine) {
+  body.wide .media-tile .remove-asset { opacity: 0; }
+  body.wide .media-tile:hover .remove-asset, body.wide .media-tile:focus-within .remove-asset { opacity: 1; }
+}
+
+/* Settings: rows in boxes, the value in grey on the right. */
+.set { margin: 0 0 10px; padding: 4px 14px; border-radius: 16px; background: var(--box); }
+.set .t { margin: 0; padding: 10px 0 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.set .r {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 0;
+  border-top: 1px solid var(--line); background: transparent; color: var(--text); font-size: 15px; text-align: left;
+}
+.set .t + .r { border-top: 0; }
+.set .r .v { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.set .r > .icon { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.set .r:disabled > .icon { display: none; }
+.set .hint { margin: 0; padding: 0 0 12px; }
+.set .pair-form { padding: 4px 0 14px; }
+.dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--muted); }
+.dot.on { background: var(--ok); }
+.choose-row {
+  width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 4px; background: transparent; color: var(--text); font-size: 15.5px; text-align: left;
+}
+.choose-row[aria-current="true"] { color: var(--hi); font-weight: 600; }
+.choose-row .icon { width: 20px; height: 20px; }
+@media (max-width: 859px) {
+  /* On the phone the sheet slides up from the bottom edge. */
+  .sheet.choose { width: 100%; max-width: none; margin: auto 0 0; border-radius: 22px 22px 0 0; border-width: 1px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}

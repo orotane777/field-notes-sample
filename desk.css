@@ -1,0 +1,62 @@
+/* The record screen, on phone and PC. */
+.detail-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.detail-top .back-link { margin: 0; }
+.mobile-work .compose.append .memo { min-height: 96px; }
+.history + .compose { margin-top: 16px; }
+/* Room for the memo box's focus outline, clear of the line above and the attachments below. */
+.mobile-work .compose .memo { margin: 10px 0; }
+#dropCue {
+  position: fixed; z-index: 25; inset: 10px; display: grid; place-items: center;
+  border: 3px dashed var(--hi); border-radius: 16px; background: var(--shade);
+  font-weight: 700; font-size: 24px; pointer-events: none;
+}
+
+/* PC: the same screens in a wide layout. A top bar replaces the phone's header and bottom tabs,
+   and the list stays on the left of whatever is open. */
+.pc-top { display: none; }
+body.wide { display: flex; flex-direction: column; }
+body.wide .pc-top {
+  position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 12px;
+  padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--bg);
+}
+.pc-brand { flex: none; margin-right: auto; padding: 6px 4px; white-space: nowrap; background: transparent; color: var(--text); font-size: 16px; font-weight: 700; }
+.pc-top .record-search {
+  flex: none; width: 280px; min-height: 36px; padding: 6px 14px; border: 0; border-radius: 18px;
+  background: var(--box); color: var(--text); font-size: 13.5px;
+}
+.pc-new { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13.5px; font-weight: 700; }
+.pc-new .icon { width: 16px; height: 16px; }
+.offline-mark { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--danger); }
+.offline-mark .dot { background: var(--danger); }
+.pc-top .tool-btn { width: 36px; height: 36px; }
+.pc-menu {
+  position: absolute; right: 14px; top: 54px; z-index: 5; width: 250px; padding: 6px;
+  border-radius: 14px; background: var(--box); border: 1px solid var(--line); box-shadow: 0 10px 34px var(--shade);
+}
+.pc-state { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.pc-state small { margin-left: auto; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.pc-item {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px;
+  border-radius: 9px; background: transparent; color: var(--text); font-size: 14.5px; text-align: left;
+}
+.pc-item:hover { background: var(--box-2); }
+.pc-item .icon { width: 19px; height: 19px; color: var(--muted); }
+body.wide .workspace { width: 100%; max-width: 780px; margin: 0 auto; padding: 24px 20px 60px; }
+body.wide .workspace.split {
+  max-width: none; padding: 0;
+  display: grid; grid-template-columns: 400px minmax(0, 1fr); align-items: start;
+}
+body.wide .pane-list {
+  position: sticky; top: 57px; height: calc(100vh - 57px); overflow: auto;
+  padding: 10px 12px 0; border-right: 1px solid var(--line);
+}
+body.wide .pane-detail { min-width: 0; max-width: 860px; padding: 22px 40px 60px; }
+body.wide .pane-detail > .empty { margin-top: 120px; }
+body.wide .pane-list .page-title { margin: 6px 0 16px; }
+body.wide .pane-list .page-title h1 { font-size: 22px; }
+body.wide .pane-list .trash-note { margin-top: -10px; }
+.page-title.with-back { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+@media (max-width: 1099px) {
+  body.wide .workspace.split { grid-template-columns: 340px minmax(0, 1fr); }
+  body.wide .pane-detail { padding-inline: 24px; }
+}

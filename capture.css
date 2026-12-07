@@ -1,0 +1,356 @@
+.capture-dialog {
+  --ink: #fff;
+  --highlight: #ffdb66;
+  --glass: rgb(26 26 28 / 91%);
+  --rim: rgb(255 255 255 / 48%);
+  --tool: 2.875rem;
+  width: min(31rem, 100vw);
+  height: min(54rem, 100dvh);
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  background: #000;
+  color: var(--ink);
+  color-scheme: dark;
+  font: 500 1rem/1.4 Roboto, "Malgun Gothic", system-ui, sans-serif;
+  user-select: none;
+}
+.capture-dialog[open] { display: flex; flex-direction: column; }
+/* Inside a screen the camera fills the place it is given. */
+.capture-dialog.inline { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border-radius: 0; }
+.capture-dialog::backdrop { background: rgb(0 0 0 / 86%); }
+.capture-dialog [hidden] { display: none !important; }
+.capture-dialog button {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.capture-dialog button:disabled { opacity: .4; cursor: default; }
+.capture-dialog button:focus-visible,
+.capture-dialog input:focus-visible,
+.capture-dialog label:has(select:focus-visible) { outline: 2px solid var(--highlight); outline-offset: 2px; }
+.capture-dialog button:active:enabled { background-color: rgb(255 255 255 / 15%); }
+.capture-stage { position: relative; isolation: isolate; flex: 1 1 auto; min-height: 0; container-type: size; }
+.capture-frame {
+  position: absolute;
+  inset: 0;
+  width: min(100cqw, calc(100cqh * var(--frame-ratio)));
+  height: min(100cqh, calc(100cqw / var(--frame-ratio)));
+  margin: auto;
+  overflow: hidden;
+  background: #090909;
+}
+.capture-frame video { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(var(--digital-zoom, 1)); }
+.capture-tools {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(.65rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) .6rem max(1.25rem, env(safe-area-inset-left));
+  background: linear-gradient(to bottom, rgb(0 0 0 / 48%), transparent);
+  pointer-events: none;
+}
+.capture-tools > * { pointer-events: auto; }
+.capture-dialog .camera-tool {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--tool);
+  height: var(--tool);
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 65%));
+}
+.camera-tool svg, .originals-head svg { width: 1.45rem; height: 1.45rem; display: block; }
+.capture-dialog .camera-tool[aria-expanded="true"],
+.capture-dialog .light-tool:not([data-light-icon="off"]) { color: var(--highlight); }
+.ratio-tool span {
+  display: grid;
+  place-items: center;
+  min-width: 2.6rem;
+  min-height: 1.55rem;
+  padding: 0 .25rem;
+  border: 1.5px solid currentColor;
+  border-radius: .36rem;
+  font-size: .83rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.light-tool select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.light-tool:has(select:disabled) { opacity: .42; }
+.light-tool [data-light-mark] { position: absolute; left: 64%; top: 13%; font: 700 .63rem/1 Roboto, sans-serif; }
+.light-tool:not([data-light-icon="off"]) .flash-slash { display: none; }
+.flash-slash { paint-order: stroke; filter: drop-shadow(1px -1px 0 #222); }
+.capture-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 1.03rem;
+  height: 1.03rem;
+  padding: 0 .18rem;
+  border-radius: 99px;
+  background: var(--highlight);
+  color: #141414;
+  font: 700 .64rem/1 Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.capture-dialog .capture-zoom-dock { position: absolute; bottom: .55rem; width: 100%; text-align: center; }
+.capture-dialog .zoom-tool {
+  width: auto;
+  min-width: 3rem;
+  padding: 0 .2rem;
+  filter: none;
+}
+.zoom-tool span {
+  min-width: 2.35rem;
+  padding: .42rem .5rem;
+  border-radius: 2rem;
+  background: rgb(20 20 20 / 78%);
+  color: var(--highlight);
+  font: 650 .91rem/1.2 Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.camera-popup {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 3;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 1.1rem;
+  background: var(--glass);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 26%);
+}
+.ratio-popup, .zoom-popup { left: 50%; transform: translateX(-50%); }
+.ratio-popup { top: calc(max(.65rem, env(safe-area-inset-top)) + var(--tool) + .3rem); display: flex; padding: .2rem; }
+.ratio-popup button, .zoom-presets button { padding: 0 .9rem; font-size: .91rem; font-weight: 650; }
+.ratio-popup button[aria-pressed="true"], .zoom-presets button[aria-pressed="true"] { color: var(--highlight); background: rgb(255 255 255 / 12%); }
+.zoom-popup { bottom: 100%; width: min(90%, 16rem); padding: .45rem .8rem .35rem; }
+.zoom-popup label { display: flex; align-items: center; gap: .6rem; font-size: .76rem; white-space: nowrap; }
+.zoom-popup input { flex: 1; min-width: 0; min-height: 44px; padding: 0; accent-color: var(--highlight); }
+.zoom-presets { display: flex; justify-content: center; }
+.zoom-presets button { padding: 0 .38rem; }
+.originals-popup {
+  right: max(.75rem, env(safe-area-inset-right));
+  top: calc(max(.65rem, env(safe-area-inset-top)) + var(--tool) + .3rem);
+  width: min(calc(100% - 1.5rem), 20rem);
+  max-height: calc(100% - var(--tool) - max(.65rem, env(safe-area-inset-top)) - .8rem);
+  padding: .5rem 1rem 1rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.originals-head { display: flex; align-items: center; justify-content: space-between; }
+.originals-head h2 { margin: 0; font-size: 1.03rem; }
+.originals-head button { margin-right: -.5rem; }
+.originals-head svg { width: 1.12rem; }
+.originals-popup h3 { margin: .65rem 0 .3rem; font-size: .9rem; }
+.phone-save-options { display: grid; margin: .35rem 0 .45rem; }
+.originals-popup .phone-save-options button {
+  display: flex; align-items: center; gap: .65rem;
+  min-height: 44px; padding: .3rem .6rem;
+  border-radius: .5rem; text-align: left; font-size: .9rem;
+}
+.phone-save-options button::before {
+  content: ""; box-sizing: border-box; width: 1rem; height: 1rem; flex: none;
+  border: 1.5px solid var(--rim); border-radius: 50%;
+}
+.phone-save-options button[aria-pressed="true"] { color: var(--highlight); background: rgb(255 255 255 / 8%); }
+.phone-save-options button[aria-pressed="true"]::before { border: .31rem solid currentColor; }
+.originals-popup [data-phone-reconnect] {
+  min-height: 44px; padding: 0 .7rem; border: 1px solid var(--rim); font-size: .84rem;
+}
+.originals-popup p.download-hint { margin-bottom: .8rem; color: #bdbdc2; font-size: .76rem; }
+.originals-popup p[data-phone-notice] { color: var(--highlight); }
+.originals-popup p { margin: .36rem 0; color: #e1e1e4; font-size: .84rem; line-height: 1.5; }
+.originals-popup p:empty, .originals-popup [data-recovery]:empty { display: none; }
+.originals-popup [data-recovery] { display: grid; gap: .4rem; margin-top: .7rem; padding-top: .45rem; border-top: 1px solid rgb(255 255 255 / 20%); }
+.originals-popup [data-recovery] button { justify-self: start; padding: 0 .9rem; border: 1px solid var(--rim); font-size: .82rem; }
+.originals-popup small { color: #c3c3c6; overflow-wrap: anywhere; }
+.camera-toast, .capture-stage [data-time] {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: .7rem;
+  text-align: center;
+}
+.camera-toast {
+  bottom: 4.2rem; width: max-content; max-width: 88%;
+  padding: .55rem .85rem; background: rgb(20 20 20 / 92%); font-size: .85rem;
+}
+.camera-toast:empty { display: none; }
+.capture-stage [data-time] {
+  top: calc(max(.65rem, env(safe-area-inset-top)) + var(--tool) + .35rem);
+  padding: .22rem .7rem; background: #be3036; font-size: .88rem; font-variant-numeric: tabular-nums;
+}
+.capture-panel { flex: none; padding: .2rem 1rem max(1.5rem, env(safe-area-inset-bottom)); background: #000; }
+.capture-modes, .capture-controls { display: flex; align-items: center; justify-content: center; }
+.capture-modes { gap: .3rem; margin: .45rem 0 .65rem; }
+.capture-modes button { min-width: 3.6rem; padding: 0 .55rem; color: #c4c4c7; font-size: .91rem; font-weight: 650; }
+.capture-modes button[aria-pressed="true"] { background: #252527; color: #fff; }
+.photo-note-sheet { width: min(92vw, 26rem); padding: 1rem; }
+.photo-note-sheet textarea { display: block; width: 100%; margin: .6rem 0 1rem; font: inherit; }
+.photo-note-sheet form > div { display: flex; gap: .5rem; justify-content: flex-end; }
+.capture-controls { position: relative; justify-content: space-evenly; max-width: 23rem; margin: auto; }
+.capture-dialog .side-tool { width: 3rem; height: 3rem; background: #242426; }
+.capture-controls [data-shutter] {
+  width: 4.8rem; height: 4.8rem; padding: 3px;
+  border: 3px solid #fff; border-radius: 50%; background: #050505;
+}
+.capture-controls [data-shutter] i { width: 100%; height: 100%; display: block; border-radius: 50%; background: #fff; transition: transform .12s ease; }
+.capture-controls [data-shutter]:active:enabled i { transform: scale(.92); }
+.capture-controls [data-shutter][data-mode="video"] i { background: #f3484a; }
+.capture-controls [data-shutter][data-mode="recording"] i { width: 48%; height: 48%; border-radius: .4rem; background: #f3484a; }
+.capture-controls [data-done] [data-count] { background: #e5e5e5; }
+.capture-controls [data-review] {
+  overflow: hidden;
+  border: 1.5px solid rgb(255 255 255 / 48%);
+  background: #171719;
+}
+.capture-controls [data-review] img,
+.review-grid img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.capture-review {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: inherit;
+  height: inherit;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  background: #080808;
+  color: white;
+  font: inherit;
+}
+.capture-review[open] { display: flex; flex-direction: column; }
+.capture-review::backdrop { background: rgb(0 0 0 / 76%); }
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: max(.5rem, env(safe-area-inset-top)) max(1.2rem, env(safe-area-inset-right)) .5rem max(.5rem, env(safe-area-inset-left));
+  flex: none;
+  background: #0d0d0e;
+}
+.review-header h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; font-weight: 650; }
+.review-header svg { width: 1.4rem; height: 1.4rem; }
+.review-header [data-review-edit] { margin-inline-start: .3rem; }
+.review-notice { margin: 0; padding: .5rem 1rem; color: #ffd5a4; font-size: .9rem; }
+.review-header [data-review-count] {
+  margin-inline-start: auto;
+  color: #c0c0c4;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  padding: 3px max(3px, env(safe-area-inset-right)) max(3px, env(safe-area-inset-bottom)) max(3px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.capture-review [data-review-item] {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0;
+  background: #27272a;
+}
+.capture-review [data-review-item]:focus-visible { outline-offset: -3px; }
+.review-play {
+  position: absolute;
+  bottom: .35rem;
+  inset-inline-end: .35rem;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 65%);
+}
+.review-play::after {
+  content: "";
+  margin-inline-start: 2px;
+  border-block: .28rem solid transparent;
+  border-inline-start: .43rem solid #fff;
+}
+[data-review] .review-play { inset-inline-end: 1px; bottom: 1px; width: 1.1rem; height: 1.1rem; }
+.review-detail { flex: 1; min-height: 0; display: grid; place-items: center; background: black; }
+.review-detail img, .review-detail video { width: 100%; height: 100%; min-height: 0; display: block; object-fit: contain; }
+@media (max-width: 680px), (max-height: 540px) and (orientation: landscape) {
+  .capture-dialog { width: 100vw; height: 100dvh; border-radius: 0; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .review-grid { grid-template-columns: repeat(auto-fill, minmax(min(9rem, 20%), 1fr)); }
+  .capture-dialog[open] { flex-direction: row; }
+  .capture-stage { min-width: 0; }
+  .capture-panel {
+    display: flex; align-items: center; flex-direction: row;
+    padding: max(.5rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) .25rem;
+  }
+  .capture-modes, .capture-controls { flex-direction: column; }
+  .capture-modes { gap: .2rem; margin: 0 .55rem 0 0; }
+  .capture-controls { height: min(82dvh, 20rem); }
+  .capture-tools { padding-block-start: max(.35rem, env(safe-area-inset-top)); }
+  .capture-controls [data-shutter] { width: 4.3rem; height: 4.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capture-controls [data-shutter] i { transition: none; }
+}
+/* The phone's first screen. These come last so they win over the camera's own rules of the same weight. */
+.capture-dialog.home .capture-tools { align-items: flex-start; }
+.capture-dialog .cam-list { width: auto; height: auto; min-width: var(--tool); min-height: var(--tool); grid-auto-flow: row; gap: 1px; padding: .3rem .1rem 0; border-radius: .6rem; font-size: .66rem; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.capture-dialog .cam-memo { position: absolute; left: .75rem; bottom: .75rem; z-index: 1; background: var(--glass); filter: none; }
+.capture-dialog .cam-memo i { display: none; position: absolute; right: 1px; top: 1px; width: .7rem; height: .7rem; box-sizing: border-box; border: 2px solid #1a1a1c; border-radius: 50%; background: var(--highlight); }
+.has-text .capture-dialog .cam-memo i { display: block; }
+.capture-dialog.home .capture-zoom-dock { display: flex; align-items: center; justify-content: center; gap: .1rem; }
+.capture-dialog.home .ratio-tool { width: auto; min-width: 3rem; filter: none; }
+.capture-dialog.home .ratio-tool span { min-width: 2.35rem; min-height: 0; padding: .42rem .5rem; border: 0; border-radius: 2rem; background: rgb(20 20 20 / 78%); font: 650 .91rem/1.2 Roboto, sans-serif; }
+.capture-dialog.home .ratio-popup { top: auto; bottom: calc(.55rem + var(--tool) + .3rem); }
+.capture-dialog .cam-banner { position: absolute; left: 50%; top: calc(max(.65rem, env(safe-area-inset-top)) + var(--tool) + .45rem); z-index: 2; transform: translateX(-50%); padding: .35rem .8rem; border-radius: 2rem; background: rgb(0 0 0 / 70%); color: var(--highlight); font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.capture-dialog .cam-store { overflow: visible; border: 1.5px solid rgb(255 255 255 / 48%); border-radius: .65rem; background: #171719; }
+.capture-dialog .cam-store .capture-badge { top: -.4rem; right: -.4rem; }
+.capture-dialog .cam-store-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.capture-dialog .cam-store.has-picture > svg { display: none; }
+.capture-dialog .cam-finish, .capture-dialog .cam-finish:active:enabled { background: var(--highlight); color: #141414; filter: none; }
+.capture-dialog .cam-finish svg { width: 1.75rem; height: 1.75rem; stroke-width: 2.6; }
+.capture-dialog .cam-finish { position: relative; overflow: visible; }
+.capture-dialog .cam-finish-text { position: absolute; left: 50%; top: calc(100% + .3rem); transform: translateX(-50%); color: #fff; font-size: .7rem; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; }
+/* When the settings button comes back to show a problem, it sits beside the record list on the right. */
+.capture-dialog .cam-list { margin-left: auto; }

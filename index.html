@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#121417" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
+    <title>현장노트</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./mobile-notes.css" />
+    <link rel="stylesheet" href="./capture.css" />
+    <link rel="stylesheet" href="./photo-markup.css" />
+    <link rel="stylesheet" href="./desk.css" />
+    <link rel="stylesheet" href="./records.css" />
+  </head>
+  <body>
+    <span id="connectionLabel" hidden></span>
+    <div id="banner" class="notice" role="status" hidden></div>
+    <main id="app" class="workspace mobile-work" aria-label="현장 기록"></main>
+    <div id="dropCue" hidden>파일을 놓아 기록에 추가</div>
+    <noscript>현장 기록을 사용하려면 JavaScript를 켜 주세요.</noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
